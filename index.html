@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TON Кликер</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/tonconnect-ui"></script>
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --secondary-color: #24a3d8;
+            --accent-color: #ff6b00;
+            --background-color: #1a1a2e;
+            --card-color: #16213e;
+            --text-color: #ffffff;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .level-badge {
+            background-color: var(--accent-color);
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .connect-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .connect-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Main Balance */
+        .balance-section {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .balance-label {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .ton-balance {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* Clicker Section */
+        .clicker-section {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .click-button {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.1s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .click-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .click-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Upgrades Section */
+        .upgrades-section {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .upgrade-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .upgrade-item:last-child {
+            border-bottom: none;
+        }
+
+        .upgrade-info {
+            flex: 1;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-description {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .upgrade-level {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .upgrade-cost {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+
+        .buy-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .buy-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        .buy-btn:hover:not(:disabled) {
+            background-color: var(--secondary-color);
+        }
+
+        /* Boosters Section */
+        .boosters-section {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .booster-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .booster-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .booster-item:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .booster-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .booster-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .booster-description {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+
+        .booster-cost {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        /* Tasks Section */
+        .tasks-section {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .task-description {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .task-progress {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .task-reward {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+
+        .claim-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .claim-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        /* Friends Section */
+        .friends-section {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .referral-code {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .code-value {
+            font-family: monospace;
+            font-size: 18px;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+        }
+
+        .copy-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .friends-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .friend-stat {
+            text-align: center;
+        }
+
+        .friend-stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .friend-stat-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Ad Section */
+        .ad-section {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .ad-banner {
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(135deg, #4a4a8a, #2c2c54);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            color: white;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ad-banner::before {
+            content: "РЕКЛАМА";
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+
+        .ad-reward {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: rgba(255, 107, 0, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+        }
+
+        .reward-info {
+            flex: 1;
+        }
+
+        .reward-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .reward-description {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .watch-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .watch-btn:hover {
+            background-color: #ff8c00;
+        }
+
+        /* TON Wallet Section */
+        .wallet-section {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .wallet-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .wallet-action {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .wallet-action:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .wallet-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .wallet-action-name {
+            font-weight: bold;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 10px 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            bottom: 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+            transition: background-color 0.3s;
+        }
+
+        .nav-item.active {
+            background-color: rgba(0, 136, 204, 0.2);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+        }
+
+        /* TON Connect Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .wallet-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .wallet-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .wallet-option:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .wallet-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Section Management */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .container {
+                padding: 5px;
+            }
+            
+            .header {
+                padding: 8px 10px;
+            }
+            
+            .balance-amount {
+                font-size: 28px;
+            }
+            
+            .click-button {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .booster-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .wallet-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <div class="user-info">
+                <div class="avatar" id="user-avatar">U</div>
+                <div>
+                    <div id="user-name">Игрок</div>
+                    <div class="level-badge">Уровень <span id="user-level">1</span></div>
+                </div>
+            </div>
+            <div class="wallet-info">
+                <div id="ton-balance">0 TON</div>
+                <button class="connect-btn" id="connect-wallet">Подключить</button>
+            </div>
+        </div>
+
+        <!-- Main Game Section -->
+        <div class="section active" id="main-section">
+            <!-- Main Balance -->
+            <div class="balance-section">
+                <div class="balance-label">Ваш баланс</div>
+                <div class="balance-amount" id="game-balance">0</div>
+                <div class="ton-balance" id="ton-equivalent">≈ 0 TON</div>
+            </div>
+
+            <!-- Clicker Section -->
+            <div class="clicker-section">
+                <button class="click-button" id="click-button">КЛИК!</button>
+                <div class="click-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="click-power">1</div>
+                        <div class="stat-label">Сила клика</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="auto-income">0/сек</div>
+                        <div class="stat-label">Автодоход</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upgrades Section -->
+            <div class="upgrades-section">
+                <div class="section-title">
+                    <span>Улучшения</span>
+                    <span id="upgrades-count">0/5</span>
+                </div>
+                <div id="upgrades-list">
+                    <!-- Upgrades will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Ad Section -->
+            <div class="ad-section">
+                <div class="ad-banner">
+                    Рекламный баннер
+                </div>
+                <div class="ad-reward">
+                    <div class="reward-info">
+                        <div class="reward-title">Смотри рекламу - получай бонусы!</div>
+                        <div class="reward-description">+100 монет за просмотр</div>
+                    </div>
+                    <button class="watch-btn" id="watch-ad">Смотреть</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boosters Section -->
+        <div class="section" id="boosters-section">
+            <div class="boosters-section">
+                <div class="section-title">
+                    <span>Бустеры</span>
+                </div>
+                <div class="booster-grid" id="boosters-list">
+                    <!-- Boosters will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="section" id="tasks-section">
+            <div class="tasks-section">
+                <div class="section-title">
+                    <span>Задания</span>
+                </div>
+                <div id="tasks-list">
+                    <!-- Tasks will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Friends Section -->
+        <div class="section" id="friends-section">
+            <div class="friends-section">
+                <div class="section-title">
+                    <span>Друзья</span>
+                </div>
+                <div class="referral-code">
+                    <div>Ваш реферальный код:</div>
+                    <div class="code-value" id="referral-code">TONCLICK123</div>
+                    <button class="copy-btn" id="copy-code">Скопировать код</button>
+                </div>
+                <div class="friends-stats">
+                    <div class="friend-stat">
+                        <div class="friend-stat-value" id="friends-count">0</div>
+                        <div class="friend-stat-label">Друзей</div>
+                    </div>
+                    <div class="friend-stat">
+                        <div class="friend-stat-value" id="referral-income">0</div>
+                        <div class="friend-stat-label">Доход с друзей</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wallet Section -->
+        <div class="section" id="wallet-section">
+            <div class="wallet-section">
+                <div class="section-title">
+                    <span>TON Кошелек</span>
+                </div>
+                <div class="balance-section">
+                    <div class="balance-label">Баланс TON</div>
+                    <div class="balance-amount" id="wallet-ton-balance">0</div>
+                    <div class="ton-balance" id="wallet-game-equivalent">≈ 0 монет</div>
+                </div>
+                <div class="wallet-actions">
+                    <div class="wallet-action" id="withdraw-action">
+                        <div class="wallet-icon">💸</div>
+                        <div class="wallet-action-name">Вывод</div>
+                    </div>
+                    <div class="wallet-action" id="deposit-action">
+                        <div class="wallet-icon">💰</div>
+                        <div class="wallet-action-name">Пополнить</div>
+                    </div>
+                    <div class="wallet-action" id="convert-action">
+                        <div class="wallet-icon">🔄</div>
+                        <div class="wallet-action-name">Обменять</div>
+                    </div>
+                    <div class="wallet-action" id="history-action">
+                        <div class="wallet-icon">📊</div>
+                        <div class="wallet-action-name">История</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" data-section="main-section">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Главная</div>
+            </div>
+            <div class="nav-item" data-section="boosters-section">
+                <div class="nav-icon">⚡</div>
+                <div class="nav-label">Бустеры</div>
+            </div>
+            <div class="nav-item" data-section="tasks-section">
+                <div class="nav-icon">🎯</div>
+                <div class="nav-label">Задания</div>
+            </div>
+            <div class="nav-item" data-section="friends-section">
+                <div class="nav-icon">👥</div>
+                <div class="nav-label">Друзья</div>
+            </div>
+            <div class="nav-item" data-section="wallet-section">
+                <div class="nav-icon">💰</div>
+                <div class="nav-label">Кошелек</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TON Connect Modal -->
+    <div class="modal" id="wallet-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Подключить кошелек</div>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <div class="wallet-options">
+                <div class="wallet-option" id="tonkeeper-option">
+                    <div class="wallet-icon">T</div>
+                    <div>Tonkeeper</div>
+                </div>
+                <div class="wallet-option" id="tonwallet-option">
+                    <div class="wallet-icon">W</div>
+                    <div>TON Wallet</div>
+                </div>
+                <div class="wallet-option" id="tonhub-option">
+                    <div class="wallet-icon">H</div>
+                    <div>Tonhub</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+
+        // Инициализация TON Connect
+        let tonConnectUI;
+        
+        // Игровые переменные
+        let gameState = {
+            balance: 1000,
+            clickPower: 1,
+            autoIncome: 0,
+            level: 1,
+            experience: 0,
+            upgrades: [
+                { id: 1, name: "Улучшенный клик", description: "+1 к силе клика", level: 0, cost: 10, income: 0 },
+                { id: 2, name: "Автокликер", description: "+1 монета в секунду", level: 0, cost: 50, income: 1 },
+                { id: 3, name: "Мощный клик", description: "+5 к силе клика", level: 0, cost: 200, income: 0 },
+                { id: 4, name: "Ферма", description: "+5 монет в секунду", level: 0, cost: 1000, income: 5 },
+                { id: 5, name: "Завод", description: "+25 монет в секунду", level: 0, cost: 5000, income: 25 }
+            ],
+            boosters: [
+                { id: 1, name: "2x Клики", description: "Удваивает силу клика на 30 сек", cost: 100, active: false, duration: 0, multiplier: 2 },
+                { id: 2, name: "2x Авто", description: "Удваивает автодоход на 1 мин", cost: 200, active: false, duration: 0, multiplier: 2 },
+                { id: 3, name: "Удача", description: "+50% к шансу бонуса на 2 мин", cost: 300, active: false, duration: 0 },
+                { id: 4, name: "Безумие", description: "5x ко всему доходу на 15 сек", cost: 500, active: false, duration: 0, multiplier: 5 }
+            ],
+            tasks: [
+                { id: 1, name: "Новичок", description: "Сделайте 100 кликов", progress: 0, target: 100, reward: 50, completed: false },
+                { id: 2, name: "Первые шаги", description: "Заработайте 1000 монет", progress: 0, target: 1000, reward: 100, completed: false },
+                { id: 3, name: "Улучшатель", description: "Купите 5 улучшений", progress: 0, target: 5, reward: 200, completed: false },
+                { id: 4, name: "Бустер", description: "Активируйте 3 бустера", progress: 0, target: 3, reward: 300, completed: false }
+            ],
+            friends: {
+                count: 0,
+                referralCode: "TONCLICK" + Math.floor(1000 + Math.random() * 9000),
+                referralIncome: 0
+            },
+            lastDailyBonus: null,
+            walletConnected: false,
+            tonBalance: 0,
+            totalClicks: 0,
+            totalEarned: 0
+        };
+
+        // Загрузка состояния из localStorage
+        function loadGameState() {
+            const savedState = localStorage.getItem('tonClickerGame');
+            if (savedState) {
+                const parsed = JSON.parse(savedState);
+                // Обновляем только числовые значения, сохраняя структуру
+                gameState.balance = parsed.balance || 0;
+                gameState.clickPower = parsed.clickPower || 1;
+                gameState.autoIncome = parsed.autoIncome || 0;
+                gameState.level = parsed.level || 1;
+                gameState.experience = parsed.experience || 0;
+                gameState.lastDailyBonus = parsed.lastDailyBonus || null;
+                gameState.walletConnected = parsed.walletConnected || false;
+                gameState.tonBalance = parsed.tonBalance || 0;
+                gameState.totalClicks = parsed.totalClicks || 0;
+                gameState.totalEarned = parsed.totalEarned || 0;
+                
+                // Обновляем улучшения
+                if (parsed.upgrades) {
+                    for (let i = 0; i < parsed.upgrades.length; i++) {
+                        if (gameState.upgrades[i]) {
+                            gameState.upgrades[i].level = parsed.upgrades[i].level || 0;
+                        }
+                    }
+                }
+                
+                // Обновляем задачи
+                if (parsed.tasks) {
+                    for (let i = 0; i < parsed.tasks.length; i++) {
+                        if (gameState.tasks[i]) {
+                            gameState.tasks[i].progress = parsed.tasks[i].progress || 0;
+                            gameState.tasks[i].completed = parsed.tasks[i].completed || false;
+                        }
+                    }
+                }
+                
+                // Обновляем друзей
+                if (parsed.friends) {
+                    gameState.friends.count = parsed.friends.count || 0;
+                    gameState.friends.referralIncome = parsed.friends.referralIncome || 0;
+                }
+            }
+            updateUI();
+        }
+
+        // Сохранение состояния в localStorage
+        function saveGameState() {
+            localStorage.setItem('tonClickerGame', JSON.stringify(gameState));
+        }
+
+        // Обновление интерфейса
+        function updateUI() {
+            // Обновляем баланс
+            document.getElementById('game-balance').textContent = formatNumber(gameState.balance);
+            document.getElementById('ton-equivalent').textContent = `≈ ${(gameState.balance / 1000).toFixed(4)} TON`;
+            
+            // Обновляем статистику кликов
+            document.getElementById('click-power').textContent = gameState.clickPower;
+            document.getElementById('auto-income').textContent = `${gameState.autoIncome}/сек`;
+            
+            // Обновляем уровень пользователя
+            document.getElementById('user-level').textContent = gameState.level;
+            
+            // Обновляем улучшения
+            updateUpgradesUI();
+            
+            // Обновляем бустеры
+            updateBoostersUI();
+            
+            // Обновляем задачи
+            updateTasksUI();
+            
+            // Обновляем друзей
+            updateFriendsUI();
+            
+            // Обновляем информацию о кошельке
+            document.getElementById('ton-balance').textContent = `${gameState.tonBalance.toFixed(2)} TON`;
+            document.getElementById('connect-wallet').textContent = gameState.walletConnected ? 'Отключить' : 'Подключить';
+            document.getElementById('wallet-ton-balance').textContent = `${gameState.tonBalance.toFixed(2)} TON`;
+            document.getElementById('wallet-game-equivalent').textContent = `≈ ${formatNumber(gameState.tonBalance * 1000)} монет`;
+        }
+
+        // Форматирование чисел
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        // Обновление интерфейса улучшений
+        function updateUpgradesUI() {
+            const upgradesList = document.getElementById('upgrades-list');
+            upgradesList.innerHTML = '';
+            
+            let totalUpgrades = 0;
+            let maxUpgrades = gameState.upgrades.length;
+            
+            gameState.upgrades.forEach(upgrade => {
+                totalUpgrades += upgrade.level;
+                
+                const upgradeElement = document.createElement('div');
+                upgradeElement.className = 'upgrade-item';
+                
+                const nextCost = Math.floor(upgrade.cost * Math.pow(1.5, upgrade.level));
+                const canAfford = gameState.balance >= nextCost;
+                
+                upgradeElement.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">${upgrade.name}</div>
+                        <div class="upgrade-description">${upgrade.description}</div>
+                        <div class="upgrade-level">Уровень: ${upgrade.level}</div>
+                    </div>
+                    <div>
+                        <span class="upgrade-cost">${formatNumber(nextCost)}</span>
+                        <button class="buy-btn" data-id="${upgrade.id}" ${canAfford ? '' : 'disabled'}>
+                            Купить
+                        </button>
+                    </div>
+                `;
+                
+                upgradesList.appendChild(upgradeElement);
+            });
+            
+            document.getElementById('upgrades-count').textContent = `${totalUpgrades}/${maxUpgrades}`;
+            
+            // Добавляем обработчики событий для кнопок покупки
+            document.querySelectorAll('.buy-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const upgradeId = parseInt(this.getAttribute('data-id'));
+                    buyUpgrade(upgradeId);
+                });
+            });
+        }
+
+        // Обновление интерфейса бустеров
+        function updateBoostersUI() {
+            const boostersList = document.getElementById('boosters-list');
+            boostersList.innerHTML = '';
+            
+            gameState.boosters.forEach(booster => {
+                const canAfford = gameState.balance >= booster.cost;
+                const isActive = booster.active;
+                
+                const boosterElement = document.createElement('div');
+                boosterElement.className = 'booster-item';
+                boosterElement.innerHTML = `
+                    <div class="booster-icon">⚡</div>
+                    <div class="booster-name">${booster.name}</div>
+                    <div class="booster-description">${booster.description}</div>
+                    <div class="booster-cost">${formatNumber(booster.cost)}</div>
+                `;
+                
+                if (isActive) {
+                    boosterElement.style.backgroundColor = 'rgba(255, 107, 0, 0.3)';
+                }
+                
+                if (canAfford && !isActive) {
+                    boosterElement.addEventListener('click', function() {
+                        activateBooster(booster.id);
+                    });
+                }
+                
+                boostersList.appendChild(boosterElement);
+            });
+        }
+
+        // Обновление интерфейса задач
+        function updateTasksUI() {
+            const tasksList = document.getElementById('tasks-list');
+            tasksList.innerHTML = '';
+            
+            gameState.tasks.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-item';
+                
+                const progressPercent = (task.progress / task.target) * 100;
+                const canClaim = task.progress >= task.target && !task.completed;
+                
+                taskElement.innerHTML = `
+                    <div class="task-info">
+                        <div class="task-name">${task.name}</div>
+                        <div class="task-description">${task.description}</div>
+                        <div class="task-progress">${task.progress}/${task.target} (${Math.min(progressPercent, 100).toFixed(0)}%)</div>
+                    </div>
+                    <div>
+                        <span class="task-reward">+${task.reward}</span>
+                        <button class="claim-btn" data-id="${task.id}" ${canClaim ? '' : 'disabled'}>
+                            ${task.completed ? 'Выполнено' : 'Забрать'}
+                        </button>
+                    </div>
+                `;
+                
+                tasksList.appendChild(taskElement);
+            });
+            
+            // Добавляем обработчики событий для кнопок получения наград
+            document.querySelectorAll('.claim-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const taskId = parseInt(this.getAttribute('data-id'));
+                    claimTaskReward(taskId);
+                });
+            });
+        }
+
+        // Обновление интерфейса друзей
+        function updateFriendsUI() {
+            document.getElementById('referral-code').textContent = gameState.friends.referralCode;
+            document.getElementById('friends-count').textContent = gameState.friends.count;
+            document.getElementById('referral-income').textContent = formatNumber(gameState.friends.referralIncome);
+        }
+
+        // Покупка улучшения
+        function buyUpgrade(upgradeId) {
+            const upgrade = gameState.upgrades.find(u => u.id === upgradeId);
+            if (!upgrade) return;
+            
+            const cost = Math.floor(upgrade.cost * Math.pow(1.5, upgrade.level));
+            
+            if (gameState.balance >= cost) {
+                gameState.balance -= cost;
+                upgrade.level += 1;
+                
+                if (upgrade.income > 0) {
+                    gameState.autoIncome += upgrade.income;
+                } else {
+                    gameState.clickPower += parseInt(upgrade.description.match(/\d+/)[0]);
+                }
+                
+                // Обновляем задачу "Улучшатель"
+                updateTaskProgress(3, 1);
+                
+                // Добавляем опыт за покупку улучшения
+                addExperience(5);
+                
+                saveGameState();
+                updateUI();
+                
+                // Анимация покупки
+                const button = document.querySelector(`.buy-btn[data-id="${upgradeId}"]`);
+                button.textContent = 'Куплено!';
+                setTimeout(() => {
+                    if (button.parentElement) {
+                        button.textContent = 'Купить';
+                    }
+                }, 1000);
+            }
+        }
+
+        // Активация бустера
+        function activateBooster(boosterId) {
+            const booster = gameState.boosters.find(b => b.id === boosterId);
+            if (!booster || booster.active) return;
+            
+            if (gameState.balance >= booster.cost) {
+                gameState.balance -= booster.cost;
+                booster.active = true;
+                booster.duration = booster.multiplier ? 30 : 60; // Секунды
+                
+                // Применяем эффект бустера
+                if (booster.name === "2x Клики") {
+                    gameState.clickPower *= booster.multiplier;
+                } else if (booster.name === "2x Авто") {
+                    gameState.autoIncome *= booster.multiplier;
+                } else if (booster.name === "Безумие") {
+                    gameState.clickPower *= booster.multiplier;
+                    gameState.autoIncome *= booster.multiplier;
+                }
+                
+                // Обновляем задачу "Бустер"
+                updateTaskProgress(4, 1);
+                
+                saveGameState();
+                updateUI();
+                
+                // Запускаем таймер бустера
+                const boosterInterval = setInterval(() => {
+                    booster.duration -= 1;
+                    
+                    if (booster.duration <= 0) {
+                        clearInterval(boosterInterval);
+                        booster.active = false;
+                        
+                        // Отменяем эффект бустера
+                        if (booster.name === "2x Клики") {
+                            gameState.clickPower /= booster.multiplier;
+                        } else if (booster.name === "2x Авто") {
+                            gameState.autoIncome /= booster.multiplier;
+                        } else if (booster.name === "Безумие") {
+                            gameState.clickPower /= booster.multiplier;
+                            gameState.autoIncome /= booster.multiplier;
+                        }
+                        
+                        saveGameState();
+                        updateUI();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Обновление прогресса задачи
+        function updateTaskProgress(taskId, amount) {
+            const task = gameState.tasks.find(t => t.id === taskId);
+            if (task && !task.completed) {
+                task.progress += amount;
+                saveGameState();
+                updateUI();
+            }
+        }
+
+        // Получение награды за задачу
+        function claimTaskReward(taskId) {
+            const task = gameState.tasks.find(t => t.id === taskId);
+            if (task && task.progress >= task.target && !task.completed) {
+                gameState.balance += task.reward;
+                task.completed = true;
+                addExperience(10);
+                saveGameState();
+                updateUI();
+                showNotification(`Задача выполнена! +${task.reward} монет`);
+            }
+        }
+
+        // Добавление опыта
+        function addExperience(amount) {
+            gameState.experience += amount;
+            const expToNextLevel = gameState.level * 100;
+            
+            if (gameState.experience >= expToNextLevel) {
+                gameState.level += 1;
+                gameState.experience = 0;
+                
+                // Уведомление о новом уровне
+                showNotification(`Поздравляем! Вы достигли уровня ${gameState.level}`);
+            }
+        }
+
+        // Показ уведомления
+        function showNotification(message) {
+            // В реальном приложении здесь можно использовать Telegram WebApp.showPopup
+            alert(message);
+        }
+
+        // Обработка клика
+        document.getElementById('click-button').addEventListener('click', function() {
+            gameState.balance += gameState.clickPower;
+            gameState.totalClicks += 1;
+            gameState.totalEarned += gameState.clickPower;
+            
+            // Обновляем задачи
+            updateTaskProgress(1, 1); // Новичок - клики
+            updateTaskProgress(2, gameState.clickPower); // Первые шаги - заработок
+            
+            addExperience(1);
+            
+            // Анимация клика
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 100);
+            
+            saveGameState();
+            updateUI();
+        });
+
+        // Автоматический доход
+        setInterval(() => {
+            if (gameState.autoIncome > 0) {
+                gameState.balance += gameState.autoIncome;
+                gameState.totalEarned += gameState.autoIncome;
+                
+                // Обновляем задачу "Первые шаги"
+                updateTaskProgress(2, gameState.autoIncome);
+                
+                saveGameState();
+                updateUI();
+            }
+        }, 1000);
+
+        // Ежедневный бонус
+        function checkDailyBonus() {
+            const today = new Date().toDateString();
+            if (gameState.lastDailyBonus !== today) {
+                gameState.lastDailyBonus = today;
+                gameState.balance += 100;
+                addExperience(10);
+                saveGameState();
+                updateUI();
+                showNotification('Ежедневный бонус: +100 монет!');
+            }
+        }
+
+        // Просмотр рекламы
+        document.getElementById('watch-ad').addEventListener('click', function() {
+            // В реальном приложении здесь будет интеграция с рекламной сетью
+            // Для демонстрации просто добавляем бонус
+            gameState.balance += 100;
+            addExperience(5);
+            saveGameState();
+            updateUI();
+            
+            this.textContent = 'Смотрю...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                this.textContent = 'Смотреть';
+                this.disabled = false;
+                showNotification('Реклама просмотрена! +100 монет');
+            }, 3000);
+        });
+
+        // Копирование реферального кода
+        document.getElementById('copy-code').addEventListener('click', function() {
+            navigator.clipboard.writeText(gameState.friends.referralCode)
+                .then(() => {
+                    showNotification('Реферальный код скопирован!');
+                })
+                .catch(err => {
+                    console.error('Ошибка копирования: ', err);
+                });
+        });
+
+        // Навигация по разделам
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const sectionId = this.getAttribute('data-section');
+                
+                // Скрываем все разделы
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Показываем выбранный раздел
+                document.getElementById(sectionId).classList.add('active');
+                
+                // Обновляем активную кнопку навигации
+                document.querySelectorAll('.nav-item').forEach(navItem => {
+                    navItem.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Действия с кошельком
+        document.getElementById('withdraw-action').addEventListener('click', function() {
+            if (gameState.walletConnected) {
+                showNotification('Функция вывода в разработке');
+            } else {
+                showNotification('Сначала подключите кошелек');
+            }
+        });
+
+        document.getElementById('deposit-action').addEventListener('click', function() {
+            if (gameState.walletConnected) {
+                showNotification('Функция пополнения в разработке');
+            } else {
+                showNotification('Сначала подключите кошелек');
+            }
+        });
+
+        document.getElementById('convert-action').addEventListener('click', function() {
+            if (gameState.walletConnected) {
+                showNotification('Функция обмена в разработке');
+            } else {
+                showNotification('Сначала подключите кошелек');
+            }
+        });
+
+        document.getElementById('history-action').addEventListener('click', function() {
+            if (gameState.walletConnected) {
+                showNotification('История транзакций в разработке');
+            } else {
+                showNotification('Сначала подключите кошелек');
+            }
+        });
+
+        // Подключение кошелька
+        document.getElementById('connect-wallet').addEventListener('click', function() {
+            if (gameState.walletConnected) {
+                // Отключение кошелька
+                gameState.walletConnected = false;
+                gameState.tonBalance = 0;
+                updateUI();
+                showNotification('Кошелек отключен');
+            } else {
+                // Показ модального окна для подключения
+                document.getElementById('wallet-modal').style.display = 'flex';
+            }
+        });
+
+        // Закрытие модального окна
+        document.getElementById('close-modal').addEventListener('click', function() {
+            document.getElementById('wallet-modal').style.display = 'none';
+        });
+
+        // Подключение Tonkeeper
+        document.getElementById('tonkeeper-option').addEventListener('click', function() {
+            // В реальном приложении здесь будет интеграция с TON Connect
+            // Для демонстрации просто подключаем кошелек
+            gameState.walletConnected = true;
+            gameState.tonBalance = 1.5; // Демо баланс
+            document.getElementById('wallet-modal').style.display = 'none';
+            updateUI();
+            showNotification('Tonkeeper подключен!');
+        });
+
+        // Подключение TON Wallet
+        document.getElementById('tonwallet-option').addEventListener('click', function() {
+            // В реальном приложении здесь будет интеграция с TON Connect
+            // Для демонстрации просто подключаем кошелек
+            gameState.walletConnected = true;
+            gameState.tonBalance = 2.3; // Демо баланс
+            document.getElementById('wallet-modal').style.display = 'none';
+            updateUI();
+            showNotification('TON Wallet подключен!');
+        });
+
+        // Подключение Tonhub
+        document.getElementById('tonhub-option').addEventListener('click', function() {
+            // В реальном приложении здесь будет интеграция с TON Connect
+            // Для демонстрации просто подключаем кошелек
+            gameState.walletConnected = true;
+            gameState.tonBalance = 0.8; // Демо баланс
+            document.getElementById('wallet-modal').style.display = 'none';
+            updateUI();
+            showNotification('Tonhub подключен!');
+        });
+
+        // Инициализация пользователя Telegram
+        if (tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            document.getElementById('user-name').textContent = user.first_name || 'Игрок';
+            document.getElementById('user-avatar').textContent = user.first_name ? user.first_name[0] : 'U';
+        }
+
+        // Запуск игры
+        loadGameState();
+        checkDailyBonus();
+        
+        // Проверяем ежедневный бонус каждый час
+        setInterval(checkDailyBonus, 60 * 60 * 1000);
+    </script>
+</body>
+</html>
